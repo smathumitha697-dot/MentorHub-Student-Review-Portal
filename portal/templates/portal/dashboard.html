@@ -1,0 +1,60 @@
+<h2>Dashboard</h2>
+<form method="post" action="/accounts/logout/" style="display:inline">
+  {% csrf_token %}
+  Hello, {{ request.user.username }} | <button type="submit">Logout</button>
+</form>
+{% if is_student %}<a href="/submit/">New Submission</a>{% endif %}
+
+<table border="1" cellpadding="6">
+  <thead>
+    <tr><th>Title</th><th>Link</th><th>Version</th><th>Status</th>
+    <th>Mentor comment</th><th>Student note</th><th>Updated</th><th>Action</th></tr>
+  </thead>
+  <tbody id="rows"></tbody>
+</table>
+<p id="stamp"></p>
+
+<script>
+const isMentor = "{{ is_mentor }}" === "True";
+const isStudent = "{{ is_student }}" === "True";
+
+function esc(t) {
+  const d = document.createElement('div');
+  d.textContent = t || '';
+  return d.innerHTML;
+}
+
+function action(i, items) {
+  if (isMentor && i.status === 'PENDING')
+    return '<a href="/review/' + i.id + '/">Review</a>';
+  if (isStudent && i.status === 'REJECTED') {
+    const newer = items.some(x => x.title === i.title && x.version > i.version);
+    if (!newer) return '<a href="/resubmit/' + i.id + '/">Resubmit</a>';
+  }
+  return '';
+}
+
+async function load() {
+  try {
+    const r = await fetch('/api/status/');
+    if (!r.ok) throw new Error('bad');
+    const d = await r.json();
+    document.getElementById('rows').innerHTML = d.items.map(i =>
+      '<tr><td>' + esc(i.title) + '</td>' +
+      '<td><a href="' + esc(i.link) + '" target="_blank">open</a></td>' +
+      '<td>v' + i.version + '</td>' +
+      '<td>' + i.status + '</td>' +
+      '<td>' + esc(i.comment) + '</td>' +
+      '<td>' + esc(i.note) + '</td>' +
+      '<td>' + i.updated + '</td>' +
+      '<td>' + action(i, d.items) + '</td></tr>'
+    ).join('');
+    document.getElementById('stamp').innerText =
+      'Last updated: ' + new Date().toLocaleTimeString();
+  } catch (e) {
+    document.getElementById('stamp').innerText = 'Disconnected / stale data';
+  }
+}
+load();
+setInterval(load, 5000);
+</script>

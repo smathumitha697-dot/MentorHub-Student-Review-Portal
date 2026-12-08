@@ -1,0 +1,10 @@
+<h2>Resubmit: {{ old.title }} (v{{ old.version }} → v{{ old.version|add:1 }})</h2>
+{% if error %}<p style="color:red">{{ error }}</p>{% endif %}
+<p>Mentor comment: <b>{{ comment.comment }}</b></p>
+<form method="post">
+  {% csrf_token %}
+  <p>New link: <input name="link" type="url" required></p>
+  <p>Note (enna maathinga): <textarea name="note" required></textarea></p>
+  <button type="submit">Resubmit</button>
+</form>
+<a href="/">Back</a>

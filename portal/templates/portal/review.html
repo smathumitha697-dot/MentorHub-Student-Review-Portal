@@ -1,0 +1,14 @@
+<h2>Review: {{ sub.title }} (v{{ sub.version }})</h2>
+{% if error %}<p style="color:red">{{ error }}</p>{% endif %}
+<p>Student: {{ sub.student.username }}</p>
+<p>Link: <a href="{{ sub.link }}" target="_blank">{{ sub.link }}</a></p>
+<p>Status: {{ sub.status }}</p>
+{% if sub.status == 'PENDING' %}
+<form method="post">
+  {% csrf_token %}
+  <p>Comment: <textarea name="comment"></textarea></p>
+  <button name="decision" value="APPROVED">Approve</button>
+  <button name="decision" value="REJECTED">Reject</button>
+</form>
+{% endif %}
+<a href="/">Back</a>
