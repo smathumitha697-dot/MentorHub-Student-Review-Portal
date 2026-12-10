@@ -4,6 +4,7 @@ from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Submission, Review, AuditLog, Assignment
+from django.utils import timezone
 
 
 def in_group(user, name):
@@ -91,7 +92,7 @@ def api_status(request):
         data.append({
             'id': s.id, 'title': s.title, 'link': s.link,
             'version': s.version, 'status': s.status,
-            'updated': s.updated_at.strftime('%H:%M:%S'),
+            'updated': timezone.localtime(s.updated_at).strftime('%d %b %H:%M:%S'),
             'comment': r.comment if r else '', 'note': s.note,
         })
     return JsonResponse({'items': data})
