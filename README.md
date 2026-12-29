@@ -16,7 +16,7 @@ Django based role-based web app. Students submit project links, assigned mentors
 - Server side permission checks (403 for unauthorized mentors)
 - Duplicate and concurrent review protection (transaction + row lock)
 
-## Tech
+## Techniques
 Python, Django, SQLite, HTML, JavaScript
 
 ## Setup
